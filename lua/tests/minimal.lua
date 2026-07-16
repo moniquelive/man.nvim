@@ -25,6 +25,7 @@ end
 require('lazy.minit').setup({
   headless = { process = false, log = false },
   spec = {
+    { 'nvim-mini/mini.pick', opts = {} },
     { 'nvim-telescope/telescope.nvim', opts = {} },
     { 'nvim-lua/plenary.nvim' },
   },
