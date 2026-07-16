@@ -1,0 +1,84 @@
+*man.nvim*              Discover local man pages with Telescope or mini.pick
+
+=============================================================================
+DESCRIPTION                                                     *man-nvim*
+
+man.nvim discovers, previews, and opens local man pages using Telescope or
+mini.pick. Entries come from `apropos .` and open through Neovim's built-in
+:Man command.
+
+The Lua module is `man_nvim` so it does not shadow Neovim's built-in `man`
+module.
+
+=============================================================================
+SETUP                                                      *man-nvim-setup*
+
+Telescope: >lua
+  require('man_nvim').setup({ picker = 'telescope' })
+<
+
+mini.pick: >lua
+  require('mini.pick').setup()
+  require('man_nvim').setup({ picker = 'mini' })
+<
+
+When exactly one backend is installed, setup detects it automatically. When
+both are installed, configure `picker` explicitly. The setting controls the
+generic `require('man_nvim').picker()` entry point; backend-specific commands
+remain available independently.
+
+=============================================================================
+USAGE                                                      *man-nvim-usage*
+
+Telescope: >vim
+  :Telescope man
+<
+
+mini.pick: >vim
+  :Pick man
+<
+
+Generic Lua entry point: >lua
+  require('man_nvim').picker()
+<
+
+Entries are sorted by man section. Searchable text includes the section label,
+page reference, and description. Prefix terms with `-` to exclude matches: >
+  format -tcl -tk
+<
+
+Negative terms follow 'ignorecase' and 'smartcase'. Positive matching uses the
+selected picker's native matcher.
+
+=============================================================================
+MAPPINGS                                                *man-nvim-mappings*
+
+  <CR>   Open with :vertical Man
+  <C-x>  Open with :Man
+  <C-v>  Open with :vertical Man
+  <C-t>  Open with :tab Man
+
+mini.pick runs the command in its captured target window. Both backends focus
+the resulting man window.
+
+=============================================================================
+OPTIONS                                                  *man-nvim-options*
+
+Options passed to `require('man_nvim').picker()` are forwarded to the selected
+backend. Backend-specific options can be passed directly: >lua
+  require('telescope').extensions.man.man({ layout_strategy = 'vertical' })
+  require('mini.pick').registry.man({ window = { config = { border = 'double' } } })
+<
+
+Use `apropos_cmd` to override the command used to discover pages: >lua
+  require('man_nvim').picker({ apropos_cmd = { 'apropos', '.' } })
+<
+
+=============================================================================
+TESTING                                                  *man-nvim-testing*
+
+Run the test suite with: >sh
+  make test
+<
+
+vim:tw=78:ts=8:noet:ft=help:norl:
