@@ -34,12 +34,26 @@ M.make_items = core.make_items
 M.make_items_from_body = core.make_items_from_body
 M.make_man_command = core.make_man_command
 M.open_man = core.open_man
-M.get_apropos = core.get_apropos
-M.parse_filter_query = core.parse_filter_query
 M.parse_filter_prompt = core.parse_filter_query
 M.matches_filter_prompt = core.matches_filter_query
 M.preview_lines = core.preview_lines
 M.preview = core.preview
+
+M.get_apropos = function(on_response, command)
+  return core.get_apropos(on_response, command or M.apropos_cmd)
+end
+
+M.get_apropos_items = function(command)
+  return core.make_items(vim.fn.systemlist(command or M.apropos_cmd))
+end
+
+M.parse_filter_query = function(query)
+  local parsed = core.parse_filter_query(query)
+  return {
+    positive_query = vim.fn.split(parsed.positive_prompt, [[\zs]]),
+    negatives = parsed.negatives,
+  }
+end
 
 M.entry_maker = function(...) return require('man_nvim.pickers.telescope').entry_maker(...) end
 M.filter_sorter = function(...) return require('man_nvim.pickers.telescope').filter_sorter(...) end

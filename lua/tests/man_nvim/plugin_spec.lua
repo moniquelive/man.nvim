@@ -4,6 +4,26 @@ local man_nvim = require('man_nvim')
 local eq = assert.are.same
 
 describe('man.nvim', function()
+  it('preserves branch compatibility exports', function()
+    eq({
+      positive_query = { 'p', 'r', 'i', 'n', 't', 'f' },
+      negatives = { 'tcl' },
+    }, man_nvim.parse_filter_query(vim.fn.split('printf -tcl', [[\zs]])))
+
+    local original_systemlist = vim.fn.systemlist
+    local received_command
+    vim.fn.systemlist = function(command)
+      received_command = command
+      return { 'printf(1) - formatted output' }
+    end
+    local ok, items = pcall(man_nvim.get_apropos_items, { 'fake', '.' })
+    vim.fn.systemlist = original_systemlist
+    if not ok then error(items) end
+
+    eq({ 'fake', '.' }, received_command)
+    eq('printf(1)', items[1].ref)
+  end)
+
   it('requires an explicit picker when both backends are installed', function()
     assert.has_error(
       function() man_nvim.setup() end,
